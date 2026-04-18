@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scale Guru</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.2.3/abcjs-basic-min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a1060 0%,#2d1b8e 40%,#4a1fa8 70%,#6b2fc9 100%);min-height:100vh;color:#eee}
+
+@keyframes gradientShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.animated-gradient-text{
+  background:linear-gradient(90deg,#ff6ec7,#ff9a3c,#ffec6e,#ff6ec7,#ff9a3c);
+  background-size:300% 100%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:gradientShift 3s ease infinite;
+}
+
+header{
+  padding:18px 22px 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-bottom:1px solid rgba(255,255,255,0.15);
+  background:rgba(0,0,0,0.2);
+}
+.guru-icon{
+  width:130px;height:130px;
+  background:linear-gradient(90deg,#ff6ec7,#ff9a3c,#ffec6e,#ff6ec7);
+  background-size:300% 100%;
+  -webkit-mask-image:url('guru-mask.png');
+  mask-image:url('guru-mask.png');
+  -webkit-mask-size:contain;
+  mask-size:contain;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:center;
+  mask-position:center;
+  margin-bottom:12px;
+}
+.header-title{
+  font-family:'Fredoka One',cursive;
+  font-size:3rem;font-weight:700;letter-spacing:4px;
+  line-height:1.1;
+}
+.header-sub{
+  font-family:'Fredoka One',cursive;
+  font-size:1rem;margin-top:6px;letter-spacing:.1em;
+}
+
+nav{display:flex;gap:8px;padding:14px 22px;background:rgba(0,0,0,0.25);flex-wrap:wrap;justify-content:center;border-bottom:1px solid rgba(255,255,255,0.1)}
+nav button{
+  padding:9px 18px;border:2px solid rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.12);color:#fff;
+  border-radius:20px;cursor:pointer;font-size:.85rem;font-weight:600;
+  transition:all .2s;backdrop-filter:blur(4px);
+}
+nav button.active{
+  background:linear-gradient(90deg,#ff6ec7,#ff9a3c);
+  border-color:transparent;color:#fff;
+  box-shadow:0 4px 15px rgba(255,110,199,0.4);
+}
+nav button:hover:not(.active){background:rgba(255,255,255,0.25);border-color:rgba(255,255,255,0.5)}
+
+main{padding:20px;max-width:900px;margin:0 auto}
+.card{
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;padding:24px;margin-bottom:18px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.25);
+}
+.card h2{font-size:1.1rem;color:#ffec6e;margin-bottom:6px;font-weight:700}
+.quiz-prog{
+  font-size:.85rem;color:rgba(255,255,255,0.75);
+  margin-bottom:10px;text-align:center;min-height:1.8em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  flex-wrap:wrap;
+}
+.instructions{font-size:.82rem;color:rgba(255,255,255,0.6);margin-bottom:14px}
+.btn{
+  padding:10px 26px;
+  background:linear-gradient(90deg,#ff6ec7,#ff9a3c);
+  border:none;color:#fff;border-radius:20px;cursor:pointer;
+  font-size:.9rem;font-weight:bold;transition:all .2s;
+  box-shadow:0 4px 15px rgba(255,110,199,0.3);
+}
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+.btn.sec{background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);box-shadow:none;}
+.btn.sec:hover{background:rgba(255,255,255,0.25)}
+.feedback{font-size:1rem;font-weight:bold;padding:9px 18px;border-radius:12px;text-align:center;margin-top:12px}
+.feedback.ok{background:rgba(46,204,113,0.25);color:#2ecc71;border:1px solid rgba(46,204,113,0.4)}
+.feedback.bad{background:rgba(231,76,60,0.2);color:#e74c3c;border:1px solid rgba(231,76,60,0.3)}
+.hidden{display:none}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.stave-box{background:#fff;border-radius:14px;margin:12px auto;width:100%;height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.fc-area{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:480px}
+.opt{padding:11px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);color:#fff;border-radius:12px;cursor:pointer;font-size:.95rem;transition:all .2s;text-align:center;font-weight:600}
+.opt:hover{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
+.opt.ok{background:rgba(46,204,113,0.25);border-color:#2ecc71;color:#2ecc71}
+.opt.bad{background:rgba(231,76,60,0.2);border-color:#e74c3c;color:#e74c3c}
+.acc-section{margin:12px 0}
+.acc-row-label{font-size:.72rem;color:rgba(255,255,255,0.5);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;text-align:center}
+.acc-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.acc-chip{width:56px;height:40px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);color:#fff;border-radius:10px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-weight:600}
+.acc-chip:hover{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
+.acc-chip.sel{background:linear-gradient(90deg,#ff6ec7,#ff9a3c);border-color:transparent;box-shadow:0 3px 10px rgba(255,110,199,0.4)}
+.acc-chip.ok{background:rgba(46,204,113,0.25);border-color:#2ecc71;color:#2ecc71}
+.acc-chip.bad{background:rgba(231,76,60,0.2);border-color:#e74c3c;color:#e74c3c}
+.acc-chip.missed{background:rgba(243,156,18,0.2);border-color:#f39c12;color:#f39c12}
+.key-big{font-size:2.2rem;font-weight:900;text-align:center;color:#ffec6e;padding:10px 0}
+.scale-title{font-size:1.6rem;font-weight:900;text-align:center;color:#ffec6e;padding:8px 0 14px}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="guruCanvas" width="98" height="98" style="margin-bottom:2px;display:block"></canvas>
+  <div class="header-title animated-gradient-text">Scale Guru</div>
+  <div class="header-sub animated-gradient-text">Master your scales &amp; key signatures</div>
+</header>
+<nav>
+  <button class="active" onclick="switchMode(1)">Identify Key Sig</button>
+  <button onclick="switchMode(2)">Write Key Sig</button>
+  <button onclick="switchMode(3)">Major Scales</button>
+  <button onclick="switchMode(4)">Minor Scales</button>
+  <button onclick="switchMode(5)">Blues Scale</button>
+</nav>
+<main>
+<div id="m1">
+  <div class="card">
+    <h2>Identify the Key Signature</h2>
+    <div id="prog1" class="quiz-prog"></div>
+    <p class="instructions">Look at the key signature and choose the correct major key.</p>
+    <div class="fc-area">
+      <div class="stave-box" id="stave1"></div>
+      <div class="opts" id="opts1"></div>
+      <div id="fb1" class="feedback hidden"></div>
+    </div>
+  </div>
+</div>
+<div id="m2" class="hidden">
+  <div class="card">
+    <h2>Write Key Sig</h2>
+    <div id="prog2" class="quiz-prog"></div>
+    <p class="instructions">Click the sharps or flats required — they appear on the stave as you select them.</p>
+    <div class="key-big" id="kd2">—</div>
+    <div class="stave-box" id="stave2"></div>
+    <div class="acc-section">
+      <div class="acc-row-label">Sharps</div>
+      <div class="acc-row" id="sharps2"></div>
+      <div class="acc-row-label">Flats</div>
+      <div class="acc-row" id="flats2"></div>
+    </div>
+    <div id="fb2" class="feedback hidden"></div>
+  </div>
+</div>
+<div id="m3" class="hidden">
+  <div class="card">
+    <h2>Major Scales</h2>
+    <div id="prog3" class="quiz-prog"></div>
+    <p class="instructions">Select a note to apply a sharp or flat. Don't forget that if a scales starts on a # or b it must also finish on a # or b.</p>
+    <div class="scale-title" id="title3"></div>
+    <div class="stave-box" id="stave3"></div>
+    <div class="acc-section">
+      <div class="acc-row" id="acc3">
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('f',3)">♭ Flat</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('n',3)">♮ Natural</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('s',3)">♯ Sharp</button>
+      </div>
+    </div>
+    <div class="flex" style="justify-content:center">
+      <button class="btn" onclick="checkScale(3)">Check Answer</button>
+      <button class="btn sec" onclick="resetScale(3)">Clear</button>
+    </div>
+    <div id="fb3" class="feedback hidden"></div>
+  </div>
+</div>
+<div id="m4" class="hidden">
+  <div class="card">
+    <h2>Natural Minor Scales</h2>
+    <div id="prog4" class="quiz-prog"></div>
+    <p class="instructions">Select a note to apply a sharp or flat. Don't forget that if a scales starts on a # or b it must also finish on a # or b.</p>
+    <div class="scale-title" id="title4"></div>
+    <div class="stave-box" id="stave4"></div>
+    <div class="acc-section">
+      <div class="acc-row" id="acc4">
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('f',4)">♭ Flat</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('n',4)">♮ Natural</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('s',4)">♯ Sharp</button>
+      </div>
+    </div>
+    <div class="flex" style="justify-content:center">
+      <button class="btn" onclick="checkScale(4)">Check Answer</button>
+      <button class="btn sec" onclick="resetScale(4)">Clear</button>
+    </div>
+    <div id="fb4" class="feedback hidden"></div>
+  </div>
+</div>
+<div id="m5" class="hidden">
+  <div class="card">
+    <h2>Blues Scale</h2>
+    <div id="prog5" class="quiz-prog"></div>
+    <p class="instructions">Select a note to apply a sharp or flat. Don't forget that if a scales starts on a # or b it must also finish on a # or b.</p>
+    <div class="scale-title" id="title5"></div>
+    <div class="stave-box" id="stave5"></div>
+    <div class="acc-section">
+      <div class="acc-row" id="acc5">
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('f',5)">♭ Flat</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('n',5)">♮ Natural</button>
+        <button class="acc-chip" style="width:auto;padding:0 18px" onclick="applyBluesAcc('s',5)">♯ Sharp</button>
+      </div>
+    </div>
+    <div class="flex" style="justify-content:center">
+      <button class="btn" onclick="checkScale(5)">Check Answer</button>
+      <button class="btn sec" onclick="resetScale(5)">Clear</button>
+    </div>
+    <div id="fb5" class="feedback hidden"></div>
+  </div>
+</div>
+</main>
+<script>
+// ── GURU ANIMATION ────────────────────────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('guruCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const img = new Image();
+  let ready = false;
+  img.onload = function(){ ready = true; animate(); };
+  img.src = 'guru.png';
+
+  function animate(){
+    if(!ready) return;
+    const t = Date.now()/1000;
+    const h0 = 300 + Math.sin(t*0.9)*25;
+    const h1 = 30  + Math.sin(t*0.7)*15;
+    const h2 = 50  + Math.sin(t*1.1)*10;
+    const c0 = `hsl(${h0},100%,70%)`;
+    const c1 = `hsl(${h1},100%,65%)`;
+    const c2 = `hsl(${h2},100%,72%)`;
+
+    ctx.clearRect(0, 0, 98, 98);
+
+    const grad = ctx.createLinearGradient(0, 0, 98, 0);
+    grad.addColorStop(0,    c0);
+    grad.addColorStop(0.33, c1);
+    grad.addColorStop(0.66, c2);
+    grad.addColorStop(1,    c0);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 98, 98);
+
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(img, 0, 0, 98, 98);
+    ctx.globalCompositeOperation = 'source-over';
+
+    canvas.style.filter = `drop-shadow(0 0 ${(8+Math.sin(t)*4).toFixed(1)}px ${c0}) drop-shadow(0 0 ${(20+Math.sin(t*1.2)*6).toFixed(1)}px ${c1})`;
+
+    requestAnimationFrame(animate);
+  }
+})();
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const KEYS=[
+  {n:'C Major',abc:'C',acc:[],type:'none'},
+  {n:'G Major',abc:'G',acc:['F♯'],type:'sharp'},
+  {n:'D Major',abc:'D',acc:['F♯','C♯'],type:'sharp'},
+  {n:'A Major',abc:'A',acc:['F♯','C♯','G♯'],type:'sharp'},
+  {n:'E Major',abc:'E',acc:['F♯','C♯','G♯','D♯'],type:'sharp'},
+  {n:'B Major',abc:'B',acc:['F♯','C♯','G♯','D♯','A♯'],type:'sharp'},
+  {n:'F♯ Major',abc:'F#',acc:['F♯','C♯','G♯','D♯','A♯','E♯'],type:'sharp'},
+  {n:'F Major',abc:'F',acc:['B♭'],type:'flat'},
+  {n:'B♭ Major',abc:'Bb',acc:['B♭','E♭'],type:'flat'},
+  {n:'E♭ Major',abc:'Eb',acc:['B♭','E♭','A♭'],type:'flat'},
+  {n:'A♭ Major',abc:'Ab',acc:['B♭','E♭','A♭','D♭'],type:'flat'},
+  {n:'D♭ Major',abc:'Db',acc:['B♭','E♭','A♭','D♭','G♭'],type:'flat'},
+  {n:'G♭ Major',abc:'Gb',acc:['B♭','E♭','A♭','D♭','G♭','C♭'],type:'flat'},
+];
+const SHARP_ORDER=['F♯','C♯','G♯','D♯','A♯','E♯','B♯'];
+const FLAT_ORDER =['B♭','E♭','A♭','D♭','G♭','C♭','F♭'];
+const SHARP_KEYS =['C','G','D','A','E','B','F#'];
+const FLAT_KEYS  =['C','F','Bb','Eb','Ab','Db','Gb'];
+const MAJOR_CORRECT={
+  'C': ['C','D','E','F','G','A','B','c'],
+  'G': ['G','A','B','c','d','e','^f','g'],
+  'D': ['D','E','^F','G','A','B','^c','d'],
+  'A': ['A','B','^c','d','e','^f','^g','a'],
+  'E': ['E','^F','^G','A','B','^c','^d','e'],
+  'B': ['B','^c','^d','e','^f','^g','^a','b'],
+  'F#':['^F','^G','^A','B','^c','^d','^e','^f'],
+  'C#':['^C','^D','^E','^F','^G','^A','^B','^c'],
+  'F': ['F','G','A','_B','c','d','e','f'],
+  'Bb':['_B','c','d','_e','f','g','a','_b'],
+  'Eb':['_E','F','G','_A','_B','c','d','_e'],
+  'Ab':['_A','_B','c','_d','_e','f','g','_a'],
+  'Db':['_D','_E','F','_G','_A','_B','c','_d'],
+  'Gb':['_G','_A','_B','_c','_d','_e','f','_g'],
+  'Cb':['_C','_D','_E','_F','_G','_A','_B','_c'],
+};
+const MINOR_ROOTS=[
+  {n:'A',abc:'A'},{n:'E',abc:'E'},{n:'B',abc:'B'},{n:'F♯',abc:'F#'},
+  {n:'C♯',abc:'C#'},{n:'G♯',abc:'G#'},{n:'D',abc:'D'},{n:'G',abc:'G'},
+  {n:'C',abc:'C'},{n:'F',abc:'F'},{n:'B♭',abc:'Bb'},{n:'E♭',abc:'Eb'}
+];
+const MINOR_CORRECT={
+  'A': ['A','B','c','d','e','f','g','a'],
+  'E': ['E','^F','G','A','B','c','d','e'],
+  'B': ['B','^c','d','e','^f','g','a','b'],
+  'F#':['^F','^G','A','B','^c','d','e','^f'],
+  'C#':['^C','^D','E','^F','^G','A','B','^c'],
+  'G#':['^G','^A','B','^c','^d','e','^f','^g'],
+  'D': ['D','E','F','G','A','_B','c','d'],
+  'G': ['G','A','_B','c','d','_e','f','g'],
+  'C': ['C','D','_E','F','G','_A','_B','c'],
+  'F': ['F','G','_A','_B','c','_d','_e','f'],
+  'Bb':['_B','c','_d','_e','f','_g','_a','_b'],
+  'Eb':['_E','F','_G','_A','_B','_c','_d','_e'],
+  'Ab':['_A','_B','_c','_d','_e','_f','_g','_a'],
+  'D#':['^D','^E','^F','^G','^A','B','^c','^d'],
+};
+const BLUES_ROOTS=[
+  {n:'A',abc:'A'},{n:'E',abc:'E'},{n:'D',abc:'D'},{n:'G',abc:'G'},
+  {n:'C',abc:'C'},{n:'F',abc:'F'},{n:'B',abc:'B'},
+  {n:'B♭',abc:'Bb'},{n:'E♭',abc:'Eb'},{n:'A♭',abc:'Ab'},{n:'D♭',abc:'Db'},
+  {n:'F♯',abc:'F#'}
+];
+const BLUES_CORRECT={
+  'A': ['A','c','d','^d','e','g','a'],
+  'E': ['E','G','A','^A','B','d','e'],
+  'D': ['D','F','G','^G','A','c','d'],
+  'G': ['G','_B','c','^c','d','f','g'],
+  'C': ['C','_E','F','^F','G','_B','c'],
+  'F': ['F','_A','_B','B','c','_e','f'],
+  'B': ['B','d','e','^e','^f','a','b'],
+  'Bb':['_B','_d','_e','e','f','_a','_b'],
+  'Eb':['_E','_G','_A','A','_B','_d','_e'],
+  'Ab':['_A','_c','_d','d','_e','_g','_a'],
+  'Db':['_D','_F','_G','G','_A','_c','_d'],
+  'F#':['^F','A','B','^B','^c','e','^f'],
+};
+const MAJOR_BARE={
+  'C': ['C','D','E','F','G','A','B','c'],
+  'G': ['G','A','B','c','d','e','f','g'],
+  'D': ['D','E','F','G','A','B','c','d'],
+  'A': ['A','B','c','d','e','f','g','a'],
+  'E': ['E','F','G','A','B','c','d','e'],
+  'B': ['B','c','d','e','f','g','a','b'],
+  'F#':['F','G','A','B','c','d','e','f'],
+  'C#':['C','D','E','F','G','A','B','c'],
+  'F': ['F','G','A','B','c','d','e','f'],
+  'Bb':['B','c','d','e','f','g','a','b'],
+  'Eb':['E','F','G','A','B','c','d','e'],
+  'Ab':['A','B','c','d','e','f','g','a'],
+  'Db':['D','E','F','G','A','B','c','d'],
+  'Gb':['G','A','B','c','d','e','f','g'],
+  'Cb':['C','D','E','F','G','A','B','c'],
+};
+const MINOR_BARE={
+  'A': ['A','B','c','d','e','f','g','a'],
+  'E': ['E','F','G','A','B','c','d','e'],
+  'B': ['B','c','d','e','f','g','a','b'],
+  'F#':['F','G','A','B','c','d','e','f'],
+  'C#':['C','D','E','F','G','A','B','c'],
+  'G#':['G','A','B','c','d','e','f','g'],
+  'D': ['D','E','F','G','A','B','c','d'],
+  'G': ['G','A','B','c','d','e','f','g'],
+  'C': ['C','D','E','F','G','A','B','c'],
+  'F': ['F','G','A','B','c','d','e','f'],
+  'Bb':['B','c','d','e','f','g','a','b'],
+  'Eb':['E','F','G','A','B','c','d','e'],
+  'Ab':['A','B','c','d','e','f','g','a'],
+  'D#':['D','E','F','G','A','B','c','d'],
+};
+const BLUES_BARE={
+  'A': ['A','c','d','d','e','g','a'],
+  'E': ['E','G','A','A','B','d','e'],
+  'D': ['D','F','G','G','A','c','d'],
+  'G': ['G','B','c','c','d','f','g'],
+  'C': ['C','E','F','F','G','B','c'],
+  'F': ['F','A','B','B','c','e','f'],
+  'B': ['B','d','e','e','f','a','b'],
+  'Bb':['B','d','e','e','f','a','b'],
+  'Eb':['E','G','A','A','B','d','e'],
+  'Ab':['A','c','d','d','e','g','a'],
+  'Db':['D','F','G','G','A','c','d'],
+  'F#':['F','A','B','B','c','e','f'],
+};
+
+// ── SOUNDS ────────────────────────────────────────────────────────────────────
+let AC;
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function playDing(){
+  const ac=getAC();
+  [1046.5,1318.5].forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime);
+    g.gain.setValueAtTime(0.4-i*0.1,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+1.2);
+    o.start(ac.currentTime+i*0.01);o.stop(ac.currentTime+1.2);
+  });
+}
+function playBuzzer(){
+  const ac=getAC();
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.connect(g);g.connect(ac.destination);
+  o.type='sine';o.frequency.setValueAtTime(220,ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(110,ac.currentTime+0.25);
+  g.gain.setValueAtTime(0.25,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.35);
+  o.start(ac.currentTime);o.stop(ac.currentTime+0.35);
+}
+function playResult(ok){ok?playDing():playBuzzer();}
+
+// ── SHARED ────────────────────────────────────────────────────────────────────
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function switchMode(n){
+  [1,2,3,4,5].forEach(i=>document.getElementById('m'+i).classList.toggle('hidden',i!==n));
+  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===n-1));
+  if(n===1)initM1();
+  else if(n===2)initM2();
+  else initScale(n);
+}
+
+// ── QUIZ SESSION ──────────────────────────────────────────────────────────────
+const QUIZ_LEN=20;
+const quizSess={1:{q:0,corr:0},2:{q:0,corr:0},3:{q:0,corr:0},4:{q:0,corr:0},5:{q:0,corr:0}};
+
+function updateProg(m){
+  const s=quizSess[m];
+  const el=document.getElementById('prog'+m);if(!el)return;
+  el.textContent='Question '+(s.q+1)+' of '+QUIZ_LEN;
+}
+function onAnswer(m,ok){
+  const s=quizSess[m];
+  if(ok)s.corr++;
+  s.q++;
+  if(s.q>=QUIZ_LEN){showScore(m);return true;}
+  return false;
+}
+function showScore(m){
+  const s=quizSess[m];
+  const pct=Math.round(s.corr/QUIZ_LEN*100);
+  const el=document.getElementById('prog'+m);if(!el)return;
+  el.innerHTML='Accuracy: <strong style="color:#ffec6e;font-size:1rem">'+s.corr+'/'+QUIZ_LEN+' ('+pct+'%)</strong>'
+    +'&nbsp;<button class="btn" style="padding:5px 16px;font-size:.8rem;margin-left:8px" onclick="restartQuiz('+m+')">Play Again</button>';
+}
+function restartQuiz(m){
+  quizSess[m]={q:0,corr:0};
+  if(m===1)initM1();
+  else if(m===2)initM2();
+  else initScale(m);
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderIntoBox(divId,abcStr){
+  const box=document.getElementById(divId);if(!box)return;
+  const boxW=box.offsetWidth||600;
+  const isScale=abcStr.includes('K:C ')&&!abcStr.includes('x');
+  box.innerHTML='';
+  ABCJS.renderAbc(divId,abcStr,{
+    staffwidth:Math.round(boxW*(isScale?0.95:0.55)),
+    scale:isScale?1.3:3,
+    paddingtop:10,
+    paddingbottom:isScale?10:40,
+    paddingright:10,
+    paddingleft:10,
+    foregroundColor:'#000000'
+  });
+  const svg=box.querySelector('svg');if(!svg)return;
+  svg.style.display='block';svg.style.margin='auto';
+  svg.querySelectorAll('*').forEach(el=>{
+    const f=el.getAttribute('fill'),s=el.getAttribute('stroke');
+    if(f&&f!=='none')el.setAttribute('fill','#000');
+    if(s&&s!=='none')el.setAttribute('stroke','#000');
+    if(el.style.fill&&el.style.fill!=='none')el.style.fill='#000';
+    if(el.style.stroke&&el.style.stroke!=='none')el.style.stroke='#000';
+    const t=el.tagName.toLowerCase();
+    if(t==='text'||t==='tspan'){el.setAttribute('fill','#000');el.style.fill='#000';}
+  });
+}
+function abcKeySig(key){return`X:1\nT:\nM:none\nL:1/1\nK:${key}\nx\n`;}
+function keyFromSelected(sel){
+  if(!sel.length)return'C';
+  const isSharp=sel.some(a=>a.includes('♯'));
+  const isFlat=sel.some(a=>a.includes('♭'));
+  if(isSharp&&isFlat)return'C';
+  const order=isSharp?SHARP_ORDER:FLAT_ORDER;
+  const keys=isSharp?SHARP_KEYS:FLAT_KEYS;
+  let c=0;
+  for(let i=0;i<order.length;i++){
+    if(sel.includes(order[i]))c=i+1;
+    else break;
+  }
+  return keys[c];
+}
+
+// ── MODE 1 ────────────────────────────────────────────────────────────────────
+let m1cur=null,m1done=false;
+function initM1(){
+  quizSess[1]={q:0,corr:0};
+  updateProg(1);
+  nextFC();
+}
+function nextFC(){
+  m1done=false;
+  document.getElementById('fb1').classList.add('hidden');
+  m1cur=shuf(KEYS)[0];
+  renderIntoBox('stave1',abcKeySig(m1cur.abc));
+  const og=document.getElementById('opts1');og.innerHTML='';
+  const choices=shuf([m1cur,...shuf(KEYS.filter(k=>k.n!==m1cur.n)).slice(0,3)]);
+  choices.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=o.n;
+    b.onclick=()=>answerM1(b,o.n);
+    og.appendChild(b);
+  });
+}
+function answerM1(btn,chosen){
+  if(m1done)return;m1done=true;
+  const ok=chosen===m1cur.n;
+  playResult(ok);
+  document.querySelectorAll('.opt').forEach(b=>{
+    if(b.textContent===m1cur.n)b.classList.add('ok');
+    else if(b.textContent===chosen&&!ok)b.classList.add('bad');
+    b.onclick=null;
+  });
+  const fb=document.getElementById('fb1');
+  fb.className='feedback '+(ok?'ok':'bad');
+  fb.textContent=ok?'✓ Correct!':'✗ That was '+m1cur.n;
+  fb.classList.remove('hidden');
+  const done=onAnswer(1,ok);
+  if(!done)setTimeout(()=>{updateProg(1);nextFC();},1400);
+}
+
+// ── MODE 2 ────────────────────────────────────────────────────────────────────
+let m2cur=null,m2done=false,m2timer=null;
+function initM2(){
+  quizSess[2]={q:0,corr:0};
+  updateProg(2);
+  nextM2();
+}
+function nextM2(){
+  if(m2timer){clearTimeout(m2timer);m2timer=null;}
+  m2done=false;
+  document.getElementById('fb2').classList.add('hidden');
+  m2cur=KEYS[Math.floor(Math.random()*KEYS.length)];
+  document.getElementById('kd2').textContent=m2cur.n;
+  renderIntoBox('stave2',abcKeySig('C'));
+  const sr=document.getElementById('sharps2');sr.innerHTML='';
+  const fr=document.getElementById('flats2');fr.innerHTML='';
+  SHARP_ORDER.forEach(a=>sr.appendChild(makeChip2(a,'sharp')));
+  FLAT_ORDER.forEach(a=>fr.appendChild(makeChip2(a,'flat')));
+  if(m2cur.acc.length===0){
+    const b=document.createElement('button');
+    b.className='acc-chip';b.textContent='None';
+    b.style.cssText='width:auto;padding:0 16px';
+    b.onclick=()=>{if(!m2done)submitM2([],[]);};
+    fr.appendChild(b);
+  }
+}
+function makeChip2(a){
+  const b=document.createElement('button');
+  b.className='acc-chip';b.textContent=a;b.dataset.a=a;
+  b.onclick=()=>{
+    if(m2done)return;
+    b.classList.toggle('sel');
+    const sel=getSelected2();
+    renderIntoBox('stave2',abcKeySig(keyFromSelected(sel)));
+    const c=m2cur.acc;
+    if(sel.length>0&&sel.length===c.length&&sel.every(s=>c.includes(s))){
+      m2timer=setTimeout(()=>submitM2(sel,c),500);
+    }
+  };
+  return b;
+}
+function getSelected2(){
+  return[...document.querySelectorAll('#sharps2 .acc-chip.sel,#flats2 .acc-chip.sel')].map(b=>b.dataset.a);
+}
+function submitM2(sel,correct){
+  if(m2done)return;m2done=true;
+  const ok=sel.length===correct.length&&sel.every(s=>correct.includes(s));
+  playResult(ok);
+  document.querySelectorAll('#sharps2 .acc-chip[data-a],#flats2 .acc-chip[data-a]').forEach(b=>{
+    const a=b.dataset.a,s=b.classList.contains('sel');
+    b.classList.remove('sel');
+    if(correct.includes(a)&&s)b.classList.add('ok');
+    else if(correct.includes(a)&&!s)b.classList.add('missed');
+    else if(!correct.includes(a)&&s)b.classList.add('bad');
+    b.onclick=null;
+  });
+  renderIntoBox('stave2',abcKeySig(m2cur.abc));
+  const fb=document.getElementById('fb2');
+  fb.className='feedback '+(ok?'ok':'bad');
+  fb.textContent=ok?'✓ Perfect!':'✗ '+m2cur.n+' needs: '+(correct.length?correct.join(', '):'no accidentals');
+  fb.classList.remove('hidden');
+  const done=onAnswer(2,ok);
+  if(!done)m2timer=setTimeout(()=>{updateProg(2);nextM2();},1400);
+}
+
+// ── SCALE MODES ───────────────────────────────────────────────────────────────
+const scaleState={
+  3:{key:null,keyName:null,states:[],correct:null,bare:null,selectedIdx:null,done:false},
+  4:{key:null,keyName:null,states:[],correct:null,bare:null,selectedIdx:null,done:false},
+  5:{key:null,keyName:null,states:[],correct:null,bare:null,selectedIdx:null,done:false}
+};
+function getScaleData(m){
+  if(m===3)return{roots:KEYS.map(k=>({n:k.n,abc:k.abc})),correct:MAJOR_CORRECT,bare:MAJOR_BARE};
+  if(m===4)return{roots:MINOR_ROOTS,correct:MINOR_CORRECT,bare:MINOR_BARE};
+  return{roots:BLUES_ROOTS,correct:BLUES_CORRECT,bare:BLUES_BARE};
+}
+function getScaleLabel(m,n){
+  if(m===3)return n+' Major Scale';
+  if(m===4)return n+' Natural Minor Scale';
+  return n+' Blues Scale';
+}
+function abcFromStates(bare,states){
+  return`X:1\nT:\nM:none\nL:1/1\nK:C \n${bare.map((n,i)=>states[i]==='s'?'^'+n:states[i]==='f'?'_'+n:states[i]==='n'?'='+n:n).join(' ')}\n`;
+}
+function initScale(m){
+  quizSess[m]={q:0,corr:0};
+  updateProg(m);
+  nextQuestion(m);
+}
+function nextQuestion(m){
+  const st=scaleState[m];
+  st.done=false;
+  const{roots,correct,bare}=getScaleData(m);
+  const pick=roots[Math.floor(Math.random()*roots.length)];
+  st.key=pick.abc;st.keyName=pick.n;
+  st.correct=correct;st.bare=bare;
+  st.states=Array((correct[pick.abc]||[]).length).fill('u');
+  st.selectedIdx=null;
+  document.getElementById('fb'+m).classList.add('hidden');
+  document.getElementById('title'+m).textContent=getScaleLabel(m,pick.n);
+  renderScale(m);
+}
+function renderScale(m){
+  const st=scaleState[m];
+  renderIntoBox('stave'+m,abcFromStates(st.bare[st.key]||[],st.states));
+  attachBluesNoteClicks(m);
+}
+function buildScaleChips(m){/* modes 3/4/5 use static Flat/Natural/Sharp buttons */}
+function attachBluesNoteClicks(m){
+  const st=scaleState[m];
+  const svg=document.querySelector('#stave'+m+' svg');
+  if(!svg)return;
+  const notes=svg.querySelectorAll('[data-name="note"]');
+  notes.forEach((el,i)=>{
+    el.style.cursor='pointer';
+    if(st.selectedIdx===i){
+      el.querySelectorAll('path,ellipse,circle').forEach(p=>{
+        if(p.getAttribute('fill')&&p.getAttribute('fill')!=='none')p.setAttribute('fill','#e74c3c');
+        if(p.getAttribute('stroke')&&p.getAttribute('stroke')!=='none')p.setAttribute('stroke','#e74c3c');
+        p.style.fill='#e74c3c';p.style.stroke='#e74c3c';
+      });
+    }
+    el.onclick=()=>{
+      if(st.done)return;
+      st.selectedIdx=(st.selectedIdx===i)?null:i;
+      renderScale(m);
+    };
+  });
+}
+function applyBluesAcc(type,m){
+  m=m||5;
+  const st=scaleState[m];
+  if(st.selectedIdx===null||st.done)return;
+  st.states[st.selectedIdx]=type;
+  document.getElementById('fb'+m).classList.add('hidden');
+  renderScale(m);
+}
+function highlightScaleChips(m){}
+function checkScale(m){
+  const st=scaleState[m];
+  if(st.done)return;
+  st.done=true;
+  const correct=st.correct[st.key]||[];
+  const allOk=correct.every((cn,i)=>{
+    const s=st.states[i];
+    const hs=cn.startsWith('^'),hf=cn.startsWith('_'),hn=!hs&&!hf;
+    return((s==='n'||s==='u')&&hn)||(s==='s'&&hs)||(s==='f'&&hf);
+  });
+  playResult(allOk);
+  const fb=document.getElementById('fb'+m);
+  fb.className='feedback '+(allOk?'ok':'bad');
+  fb.textContent=allOk?'✓ Perfect!':'✗ Some accidentals are wrong or missing.';
+  fb.classList.remove('hidden');
+  const done=onAnswer(m,allOk);
+  if(!done)setTimeout(()=>{updateProg(m);nextQuestion(m);},1800);
+}
+function resetScale(m){
+  scaleState[m].states=scaleState[m].states.map(()=>'u');
+  scaleState[m].selectedIdx=null;
+  document.getElementById('fb'+m).classList.add('hidden');
+  renderScale(m);
+  highlightScaleChips(m);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initM1();
+</script>
+</body>
+</html>
